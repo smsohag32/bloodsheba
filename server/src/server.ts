@@ -3,10 +3,54 @@ import { logger } from './common/logger.js';
 import { config } from './config/index.js';
 import { sequelize } from './database/connection.js';
 import { initModels } from './database/models.js';
+import { createAuthMiddleware } from './middleware/auth.js';
+import { AuthController } from './modules/auth/auth.controller.js';
+import { SequelizeAuthRepository } from './modules/auth/auth.repository.js';
+import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { AuthService } from './modules/auth/auth.service.js';
+import { ConsoleOtpProvider } from './modules/auth/otp.provider.js';
+import { OtpService, SequelizeOtpStore } from './modules/auth/otp.service.js';
+import { TokenService } from './modules/auth/token.service.js';
 
 async function bootstrap(): Promise<void> {
   initModels(sequelize);
   await sequelize.authenticate();
+
+  const tokenService = new TokenService({
+    accessSecret: config.auth.accessSecret,
+    accessTtlSeconds: config.auth.accessTtlSeconds,
+    refreshTtlDays: config.auth.refreshTtlDays,
+  });
+
+  const otpService = new OtpService(new SequelizeOtpStore(), new ConsoleOtpProvider(), {
+    secret: config.auth.refreshSecret,
+    ttlSeconds: config.otp.ttlSeconds,
+    maxAttempts: config.otp.maxAttempts,
+    resendCooldownSeconds: config.otp.resendCooldownSeconds,
+  });
+
+  const authService = new AuthService(
+    new SequelizeAuthRepository(sequelize),
+    tokenService,
+    otpService,
+    config.auth.bcryptRounds,
+  );
+
+  const authMiddleware = createAuthMiddleware(tokenService);
+  const authController = new AuthController(authService, {
+    name: config.auth.refreshCookieName,
+    secure: config.auth.cookieSecure,
+    domain: config.auth.cookieDomain,
+  });
+
+  const authRouter = createAuthRouter({
+    controller: authController,
+    authenticate: authMiddleware.authenticate,
+    rateLimit: {
+      windowMs: config.rateLimit.windowMs,
+      max: config.rateLimit.authMax,
+    },
+  });
 
   const app = createApp({
     corsOrigins: config.http.corsOrigins,
@@ -19,6 +63,7 @@ async function bootstrap(): Promise<void> {
       await sequelize.authenticate();
       return true;
     },
+    authRouter,
   });
 
   const server = app.listen(config.http.port, config.http.host, () => {
