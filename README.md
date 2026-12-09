@@ -2,7 +2,7 @@
 
 **Connecting Donors. Saving Lives.**
 
-![Status](https://img.shields.io/badge/status-Phase%201%20(Foundation)-blue)
+![Status](https://img.shields.io/badge/status-Phase%202%20(Backend%20%26%20Auth)-blue)
 ![Node.js](https://img.shields.io/badge/node-%3E%3D20.11-339933?logo=node.js&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
@@ -11,7 +11,7 @@
 
 BloodSheba is an open-source **smart blood donation, donor discovery, emergency response, and blood bank management platform**. It replaces fragmented social media posts and outdated contact lists with a trusted, privacy-preserving digital network connecting donors, patients, hospitals, university blood clubs, NGOs, and verification officers.
 
-> **Current Status:** **Phase 1 — Architecture & Database Foundation** (MySQL schema, Sequelize models, Umzug migrations, Bangladesh geo seeders, and local Docker infrastructure). HTTP API and frontend UI are scheduled in upcoming phases.
+> **Current Status:** **Phase 2 — Backend Foundation & Authentication** (Express API, JWT + rotating refresh tokens, OTP abstraction, RBAC, Swagger/OpenAPI, and health checks). Phase 1 database foundation is complete.
 
 ---
 
@@ -142,8 +142,8 @@ Run these commands from inside `server/`:
 
 BloodSheba is being built incrementally in 7 phases:
 
-- [ ] **Phase 1 — Architecture & Project Foundation** *(In Progress)*: Repository layout, Docker Compose, Sequelize models, migrations, Bangladesh geo seeders, indexes, and DB tests.
-- [ ] **Phase 2 — Backend Foundation & Authentication**: Express bootstrap, `/api/v1`, Zod validation, JWT + rotating refresh tokens, OTP abstraction, RBAC, Swagger/OpenAPI, health checks.
+- [x] **Phase 1 — Architecture & Project Foundation**: Repository layout, Docker Compose, Sequelize models, migrations, Bangladesh geo seeders, indexes, schema docs, and DB tests.
+- [ ] **Phase 2 — Backend Foundation & Authentication** *(In Progress)*: Express bootstrap, `/api/v1`, Zod validation, JWT + rotating refresh tokens, OTP abstraction, RBAC, Swagger/OpenAPI, health checks.
 - [ ] **Phase 3 — Core Business Engines**: Donor search, blood compatibility engine, geospatial radius queries, eligibility/cooldown engine, Emergency SOS, BullMQ workers, Socket.io & masked chat.
 - [ ] **Phase 4 — Hospital & Organization Modules**: Blood inventory & expiry management, stock transfers, club portals, CSV bulk import, blood camps, QR check-in, PDF certificates.
 - [ ] **Phase 5 — Frontend Foundation & Main UX**: React + Vite + Tailwind + shadcn/ui, auth, donor search, interactive map, SOS wizard, digital donor card, English & Bengali (`i18next`), PWA.
