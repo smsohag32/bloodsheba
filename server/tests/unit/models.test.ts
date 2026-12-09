@@ -26,6 +26,8 @@ describe('model registry', () => {
         'notification_logs',
         'organization_members',
         'organizations',
+        'otp_codes',
+        'refresh_tokens',
         'reports',
         'request_responses',
         'users',

@@ -125,3 +125,9 @@ export type ReportReason = (typeof REPORT_REASONS)[number];
 
 export const REPORT_STATUSES = ['open', 'under_review', 'resolved', 'dismissed'] as const;
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
+
+export const OTP_CHANNELS = ['sms', 'email'] as const;
+export type OtpChannel = (typeof OTP_CHANNELS)[number];
+
+export const OTP_PURPOSES = ['phone_verification', 'password_reset', 'login'] as const;
+export type OtpPurpose = (typeof OTP_PURPOSES)[number];
