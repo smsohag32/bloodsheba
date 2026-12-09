@@ -52,6 +52,21 @@ export const config = {
     max: env.RATE_LIMIT_MAX,
     authMax: env.AUTH_RATE_LIMIT_MAX,
   },
+  redis: {
+    url: env.REDIS_URL,
+  },
+  donationCooldownDays: {
+    whole_blood: env.COOLDOWN_WHOLE_BLOOD_DAYS,
+    packed_rbc: env.COOLDOWN_PACKED_RBC_DAYS,
+    platelets: env.COOLDOWN_PLATELETS_DAYS,
+    plasma: env.COOLDOWN_PLASMA_DAYS,
+  },
+  escalation: {
+    tier1RadiusKm: env.ESCALATION_TIER1_RADIUS_KM,
+    tier2DelayMinutes: env.ESCALATION_TIER2_DELAY_MINUTES,
+    tier2RadiusKm: env.ESCALATION_TIER2_RADIUS_KM,
+    tier3DelayMinutes: env.ESCALATION_TIER3_DELAY_MINUTES,
+  },
 } as const;
 
 export type AppConfig = typeof config;

@@ -48,6 +48,18 @@ export const envSchema = z.object({
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1000).default(15 * 60 * 1000),
   RATE_LIMIT_MAX: z.coerce.number().int().min(10).default(300),
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(5).default(20),
+
+  REDIS_URL: z.string().min(1).optional(),
+
+  COOLDOWN_WHOLE_BLOOD_DAYS: z.coerce.number().int().min(1).max(365).default(90),
+  COOLDOWN_PACKED_RBC_DAYS: z.coerce.number().int().min(1).max(365).default(90),
+  COOLDOWN_PLATELETS_DAYS: z.coerce.number().int().min(1).max(365).default(14),
+  COOLDOWN_PLASMA_DAYS: z.coerce.number().int().min(1).max(365).default(28),
+
+  ESCALATION_TIER1_RADIUS_KM: z.coerce.number().positive().max(100).default(5),
+  ESCALATION_TIER2_DELAY_MINUTES: z.coerce.number().int().min(1).max(240).default(15),
+  ESCALATION_TIER2_RADIUS_KM: z.coerce.number().positive().max(150).default(15),
+  ESCALATION_TIER3_DELAY_MINUTES: z.coerce.number().int().min(2).max(360).default(30),
 });
 
 export type RawEnv = z.infer<typeof envSchema>;
