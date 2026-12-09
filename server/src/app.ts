@@ -20,6 +20,10 @@ export interface CreateAppOptions {
   };
   checkDatabase?: ReadinessCheck;
   authRouter?: Router;
+  donorRouter?: Router;
+  donationRouter?: Router;
+  requestRouter?: Router;
+  chatRouter?: Router;
   mountDocs?: (app: Express) => void;
   enableHttpLogging?: boolean;
 }
@@ -78,7 +82,16 @@ export function createApp(options: CreateAppOptions = {}): Express {
     app.use('/api', createRateLimiter(options.rateLimit));
   }
 
-  app.use('/api/v1', createV1Router({ authRouter: options.authRouter }));
+  app.use(
+    '/api/v1',
+    createV1Router({
+      authRouter: options.authRouter,
+      donorRouter: options.donorRouter,
+      donationRouter: options.donationRouter,
+      requestRouter: options.requestRouter,
+      chatRouter: options.chatRouter,
+    }),
+  );
 
   app.use(notFoundHandler);
   app.use(errorHandler);
