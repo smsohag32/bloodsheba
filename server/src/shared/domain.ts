@@ -1,7 +1,8 @@
 /**
- * Domain vocabulary shared by models, migrations, validation and (later) the API.
- * Migrations import these too, so a value added here must also be added to the
- * column via a new migration: MySQL ENUMs are part of the schema.
+ * Domain vocabulary shared by models, validation and (later) the API.
+ * MySQL ENUMs are part of the schema: migrations keep their own frozen copies of
+ * these values, so adding a value here also needs a new migration that alters
+ * the column. tests/db/schema.test.ts fails if the two drift apart.
  */
 
 export const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;

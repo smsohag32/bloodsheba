@@ -1,15 +1,18 @@
 # Dependencies
 node_modules/
 
-# Build output
+# Build & cache output
 dist/
 build/
 coverage/
+.vite/
+.cache/
 *.tsbuildinfo
 
 # Environment & secrets — never commit
 .env
 .env.*
+*.local
 !.env.example
 *.pem
 *.key
