@@ -1,5 +1,7 @@
 import type { Sequelize } from 'sequelize';
 import { AuditLog } from '../modules/audit/audit-log.model.js';
+import { OtpCode } from '../modules/auth/otp-code.model.js';
+import { RefreshToken } from '../modules/auth/refresh-token.model.js';
 import { BloodBank } from '../modules/blood-banks/blood-bank.model.js';
 import { BloodInventory } from '../modules/blood-banks/blood-inventory.model.js';
 import { BloodCamp } from '../modules/camps/blood-camp.model.js';
@@ -45,6 +47,8 @@ export const models = {
   NotificationLog,
   Report,
   AuditLog,
+  RefreshToken,
+  OtpCode,
 } as const;
 
 export type Models = typeof models;
@@ -142,5 +146,12 @@ function associate(): void {
   Report.belongsTo(User, { foreignKey: 'reportedUserId', as: 'reportedUser', ...setNull });
   Report.belongsTo(User, { foreignKey: 'assignedToId', as: 'assignedTo', ...setNull });
   Report.belongsTo(User, { foreignKey: 'resolvedById', as: 'resolvedBy', ...setNull });
+
+  // ── Auth sessions & OTP ──────────────────────────────────
+  User.hasMany(RefreshToken, { foreignKey: 'userId', as: 'refreshTokens', ...cascade });
+  RefreshToken.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+  RefreshToken.belongsTo(RefreshToken, { foreignKey: 'replacedById', as: 'replacedBy', ...setNull });
+  User.hasMany(OtpCode, { foreignKey: 'userId', as: 'otpCodes', ...cascade });
+  OtpCode.belongsTo(User, { foreignKey: 'userId', as: 'user' });
   // AuditLog has no associations by design (see its model).
 }
