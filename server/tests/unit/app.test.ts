@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
+import { mountSwaggerDocs } from '../../src/docs/openapi.js';
 
 describe('Express app bootstrap & health endpoints', () => {
   it('returns 200 on /health/live with request id and security headers', async () => {
@@ -57,5 +58,17 @@ describe('Express app bootstrap & health endpoints', () => {
         code: 'ROUTE_NOT_FOUND',
       },
     });
+  });
+
+  it('serves the OpenAPI 3.0 spec when docs are mounted', async () => {
+    const app = createApp({
+      mountDocs: (instance) => mountSwaggerDocs(instance, 'http://localhost:4000'),
+    });
+
+    const res = await request(app).get('/api/docs.json');
+    expect(res.status).toBe(200);
+    expect(res.body.openapi).toBe('3.0.3');
+    expect(res.body.paths).toHaveProperty('/api/v1/auth/login');
+    expect(res.body.paths).toHaveProperty('/health/ready');
   });
 });

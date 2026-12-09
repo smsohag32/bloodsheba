@@ -3,6 +3,7 @@ import { logger } from './common/logger.js';
 import { config } from './config/index.js';
 import { sequelize } from './database/connection.js';
 import { initModels } from './database/models.js';
+import { mountSwaggerDocs } from './docs/openapi.js';
 import { createAuthMiddleware } from './middleware/auth.js';
 import { AuthController } from './modules/auth/auth.controller.js';
 import { SequelizeAuthRepository } from './modules/auth/auth.repository.js';
@@ -64,6 +65,9 @@ async function bootstrap(): Promise<void> {
       return true;
     },
     authRouter,
+    mountDocs: config.http.swaggerEnabled
+      ? (instance) => mountSwaggerDocs(instance, config.http.appUrl)
+      : undefined,
   });
 
   const server = app.listen(config.http.port, config.http.host, () => {
