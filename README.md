@@ -15,16 +15,29 @@ The frontend and server are **separate, standalone projects**, each with its own
 
 ```
 bloodsheba/
-├── doc/          Product spec, architecture and database documentation
-├── server/       Node.js + Express + TypeScript API (modular monolith) — see server/README.md
-└── frontend/     React + Vite client (Phase 5)
+├── doc/                 Product spec, architecture and database documentation
+├── server/              Node.js + Express + TypeScript API (modular monolith) — see server/README.md
+├── frontend/            React + Vite client (Phase 5)
+├── docker/              Docker init scripts (MySQL test database)
+├── docker-compose.yml   Local infrastructure: MySQL 8, Redis 7, MinIO
+└── .env.example         Variables for docker-compose
 ```
 
 ## Prerequisites
 
 - Node.js 20.11+ and npm 10+
-- MySQL 8.0+ running locally
-- Redis 7+ (needed from Phase 3, for queues and real-time features)
+- **Either** Docker (recommended) **or** native installs of MySQL 8.0+ and Redis 7+
+  (Redis is needed from Phase 3, for queues and real-time features)
+
+## Infrastructure with Docker
+
+```bash
+cp .env.example .env     # set strong passwords
+docker compose up -d     # MySQL :3306, Redis :6379, MinIO :9000 (console :9001)
+```
+
+The MySQL container also creates `bloodsheba_test` for the integration tests.
+Without Docker, point `server/.env` at your local MySQL and run `npm run db:create`.
 
 ## Quick start (server)
 
@@ -32,7 +45,7 @@ bloodsheba/
 cd server
 npm install
 cp .env.example .env     # then fill in your MySQL credentials
-npm run db:create        # creates the dev + test databases
+npm run db:create        # creates dev + test databases (no-op if they exist)
 npm run db:migrate
 npm run db:seed
 npm test
