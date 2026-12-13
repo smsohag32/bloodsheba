@@ -9,7 +9,12 @@ import { initModels } from './database/models.js';
 import { mountSwaggerDocs } from './docs/openapi.js';
 import { QueueRegistry } from './infrastructure/queues.js';
 import { createRedisConnection } from './infrastructure/redis.js';
-import { createAuthMiddleware } from './middleware/auth.js';
+import { createAuthMiddleware, type OrgMembershipLookup } from './middleware/auth.js';
+import { AdminController } from './modules/admin/admin.controller.js';
+import { SequelizeAdminRepository } from './modules/admin/admin.repository.js';
+import { createAdminRouter } from './modules/admin/admin.routes.js';
+import { AdminService } from './modules/admin/admin.service.js';
+import { AuditService } from './modules/audit/audit.service.js';
 import { AuthController } from './modules/auth/auth.controller.js';
 import { SequelizeAuthRepository } from './modules/auth/auth.repository.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
@@ -17,11 +22,25 @@ import { AuthService } from './modules/auth/auth.service.js';
 import { ConsoleOtpProvider } from './modules/auth/otp.provider.js';
 import { OtpService, SequelizeOtpStore } from './modules/auth/otp.service.js';
 import { TokenService } from './modules/auth/token.service.js';
+import { BloodBankController } from './modules/blood-banks/blood-bank.controller.js';
+import { SequelizeBloodBankRepository } from './modules/blood-banks/blood-bank.repository.js';
+import { createBloodBankRouter } from './modules/blood-banks/blood-bank.routes.js';
+import { BloodBankService } from './modules/blood-banks/blood-bank.service.js';
+import { CampController } from './modules/camps/camp.controller.js';
+import { SequelizeCampRepository } from './modules/camps/camp.repository.js';
+import { createCampRouter } from './modules/camps/camp.routes.js';
+import { CampService } from './modules/camps/camp.service.js';
 import { ChatController } from './modules/chat/chat.controller.js';
 import { SequelizeChatRepository } from './modules/chat/chat.repository.js';
 import { createChatRouter } from './modules/chat/chat.routes.js';
 import { ChatService, type ChatRealtimeEmitter } from './modules/chat/chat.service.js';
 import { createRealtimeHub, type RealtimeHub } from './modules/chat/socket.js';
+import { DocumentController } from './modules/documents/document.controller.js';
+import { createDocumentRouter } from './modules/documents/document.routes.js';
+import {
+  DocumentService,
+  SequelizeDonationLookupStore,
+} from './modules/documents/document.service.js';
 import { createCooldownWorker } from './modules/donors/cooldown.worker.js';
 import { DonationController } from './modules/donors/donation.controller.js';
 import { SequelizeDonationRepository } from './modules/donors/donation.repository.js';
@@ -31,6 +50,15 @@ import { DonorController } from './modules/donors/donor.controller.js';
 import { SequelizeDonorRepository } from './modules/donors/donor.repository.js';
 import { createDonorRouter } from './modules/donors/donor.routes.js';
 import { DonorService } from './modules/donors/donor.service.js';
+import { ModerationController } from './modules/moderation/moderation.controller.js';
+import { SequelizeModerationRepository } from './modules/moderation/moderation.repository.js';
+import { createModerationRouter } from './modules/moderation/moderation.routes.js';
+import { ModerationService } from './modules/moderation/moderation.service.js';
+import { OrganizationMember } from './modules/organizations/organization-member.model.js';
+import { OrganizationController } from './modules/organizations/organization.controller.js';
+import { SequelizeOrganizationRepository } from './modules/organizations/organization.repository.js';
+import { createOrganizationRouter } from './modules/organizations/organization.routes.js';
+import { OrganizationService } from './modules/organizations/organization.service.js';
 import { EscalationProcessor } from './modules/requests/escalation.policy.js';
 import {
   createEscalationWorker,
@@ -44,6 +72,15 @@ import { RequestService, type RequestRealtimeEmitter } from './modules/requests/
 async function bootstrap(): Promise<void> {
   initModels(sequelize);
   await sequelize.authenticate();
+
+  const auditService = new AuditService();
+  const lookupOrgRole: OrgMembershipLookup = async (userId, organizationId) => {
+    const membership = await OrganizationMember.findOne({
+      where: { userId, organizationId, status: 'active' },
+      attributes: ['role'],
+    });
+    return membership ? membership.role : null;
+  };
 
   const tokenService = new TokenService({
     accessSecret: config.auth.accessSecret,
@@ -64,7 +101,7 @@ async function bootstrap(): Promise<void> {
     otpService,
     config.auth.bcryptRounds,
   );
-  const authMiddleware = createAuthMiddleware(tokenService);
+  const authMiddleware = createAuthMiddleware(tokenService, lookupOrgRole);
   const authController = new AuthController(authService, {
     name: config.auth.refreshCookieName,
     secure: config.auth.cookieSecure,
@@ -75,8 +112,12 @@ async function bootstrap(): Promise<void> {
   const donationRepo = new SequelizeDonationRepository();
   const requestRepo = new SequelizeRequestRepository();
   const chatRepo = new SequelizeChatRepository();
+  const bloodBankRepo = new SequelizeBloodBankRepository();
+  const organizationRepo = new SequelizeOrganizationRepository();
+  const campRepo = new SequelizeCampRepository();
+  const moderationRepo = new SequelizeModerationRepository();
+  const adminRepo = new SequelizeAdminRepository();
 
-  // Optional Redis-backed queues and Socket.io scaling when REDIS_URL is configured.
   const redisClients: Redis[] = [];
   const workers: Worker[] = [];
   let queues: QueueRegistry | undefined;
@@ -119,6 +160,16 @@ async function bootstrap(): Promise<void> {
   );
   const requestService = new RequestService(requestRepo, queues, requestEmitter);
   const chatService = new ChatService(chatRepo, chatEmitter);
+  const bloodBankService = new BloodBankService(bloodBankRepo, lookupOrgRole, auditService);
+  const organizationService = new OrganizationService(organizationRepo, auditService);
+  const campService = new CampService(campRepo, lookupOrgRole);
+  const documentService = new DocumentService(
+    donorRepo,
+    new SequelizeDonationLookupStore(),
+    config.http.appUrl,
+  );
+  const moderationService = new ModerationService(moderationRepo, auditService);
+  const adminService = new AdminService(adminRepo);
 
   const authRouter = createAuthRouter({
     controller: authController,
@@ -146,6 +197,33 @@ async function bootstrap(): Promise<void> {
     controller: new ChatController(chatService),
     authenticate: authMiddleware.authenticate,
   });
+  const bloodBankRouter = createBloodBankRouter({
+    controller: new BloodBankController(bloodBankService),
+    authenticate: authMiddleware.authenticate,
+  });
+  const organizationRouter = createOrganizationRouter({
+    controller: new OrganizationController(organizationService),
+    authenticate: authMiddleware.authenticate,
+    requireOrgPermission: authMiddleware.requireOrgPermission,
+  });
+  const campRouter = createCampRouter({
+    controller: new CampController(campService),
+    authenticate: authMiddleware.authenticate,
+  });
+  const documentRouter = createDocumentRouter({
+    controller: new DocumentController(documentService),
+    authenticate: authMiddleware.authenticate,
+  });
+  const moderationRouter = createModerationRouter({
+    controller: new ModerationController(moderationService),
+    authenticate: authMiddleware.authenticate,
+    requirePermission: authMiddleware.requirePermission,
+  });
+  const adminRouter = createAdminRouter({
+    controller: new AdminController(adminService),
+    authenticate: authMiddleware.authenticate,
+    requirePermission: authMiddleware.requirePermission,
+  });
 
   const app = createApp({
     corsOrigins: config.http.corsOrigins,
@@ -163,6 +241,12 @@ async function bootstrap(): Promise<void> {
     donationRouter,
     requestRouter,
     chatRouter,
+    bloodBankRouter,
+    organizationRouter,
+    campRouter,
+    documentRouter,
+    moderationRouter,
+    adminRouter,
     mountDocs: config.http.swaggerEnabled
       ? (instance) => mountSwaggerDocs(instance, config.http.appUrl)
       : undefined,
