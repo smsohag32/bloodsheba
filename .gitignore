@@ -31,3 +31,6 @@ Thumbs.db
 
 # Local docker volumes
 .docker-data/
+
+# Local notes & internal docs
+doc/
