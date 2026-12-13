@@ -27,27 +27,27 @@ BloodSheba is an open-source blood donation, donor discovery, emergency coordina
 
 ## User Roles
 
-| Role | Key Capabilities |
-| :--- | :--- |
-| **Donor** | Manage profile & availability, respond to emergency requests, track eligibility & history, access digital donor ID & certificates |
-| **Requester / Patient / Family** | Search eligible donors, create emergency SOS requests, track donor responses & ETA, confirm donation completion |
-| **Hospital / Blood Bank Manager** | Manage blood inventory & expiry dates, verify completed donations, coordinate stock transfers, view inventory analytics |
-| **Organization / Club Admin** | Manage club/NGO profiles, maintain & bulk-import donor rosters, organize blood camps with QR check-in |
-| **Moderator / Verification Officer** | Review verification documents, handle reported profiles, suspend fraudulent accounts |
-| **Super Admin** | Manage users, roles, hospitals, organizations, notification providers, feature flags, and system audit logs |
+| Role                                 | Key Capabilities                                                                                                                  |
+| :----------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
+| **Donor**                            | Manage profile & availability, respond to emergency requests, track eligibility & history, access digital donor ID & certificates |
+| **Requester / Patient / Family**     | Search eligible donors, create emergency SOS requests, track donor responses & ETA, confirm donation completion                   |
+| **Hospital / Blood Bank Manager**    | Manage blood inventory & expiry dates, verify completed donations, coordinate stock transfers, view inventory analytics           |
+| **Organization / Club Admin**        | Manage club/NGO profiles, maintain & bulk-import donor rosters, organize blood camps with QR check-in                             |
+| **Moderator / Verification Officer** | Review verification documents, handle reported profiles, suspend fraudulent accounts                                              |
+| **Super Admin**                      | Manage users, roles, hospitals, organizations, notification providers, feature flags, and system audit logs                       |
 
 ---
 
 ## Tech Stack
 
-| Layer | Technologies |
-| :--- | :--- |
-| **Backend** | Node.js 20+, Express.js, TypeScript, Modular Monolith, REST API (`/api/v1`), Zod, Vitest |
-| **Database** | MySQL 8.4 (Spatial Data & Composite Indexes), Sequelize ORM, Umzug Migrations & Seeders |
-| **Real-Time & Queues** | Socket.io (Redis Adapter), Redis 7.4, BullMQ |
-| **Frontend** | React, Vite, TypeScript, Tailwind CSS, shadcn/ui, Redux Toolkit & RTK Query, React Hook Form, Leaflet/OpenStreetMap, i18next (EN/BN) |
-| **Storage & Files** | MinIO / AWS S3 (private buckets with presigned URLs), PDF & QR generation |
-| **Infrastructure** | Docker & Docker Compose |
+| Layer                  | Technologies                                                                                                                         |
+| :--------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| **Backend**            | Node.js 20+, Express.js, TypeScript, Modular Monolith, REST API (`/api/v1`), Zod, Vitest                                             |
+| **Database**           | MySQL 8.4 (Spatial Data & Composite Indexes), Sequelize ORM, Umzug Migrations & Seeders                                              |
+| **Real-Time & Queues** | Socket.io (Redis Adapter), Redis 7.4, BullMQ                                                                                         |
+| **Frontend**           | React, Vite, TypeScript, Tailwind CSS, shadcn/ui, Redux Toolkit & RTK Query, React Hook Form, Leaflet/OpenStreetMap, i18next (EN/BN) |
+| **Storage & Files**    | MinIO / AWS S3 (private buckets with presigned URLs), PDF & QR generation                                                            |
+| **Infrastructure**     | Docker & Docker Compose                                                                                                              |
 
 ---
 
@@ -83,7 +83,7 @@ bloodsheba/
 ### Prerequisites
 
 - **Node.js** `20.11+` (see `.nvmrc`) and **npm** `10+`
-- **Docker** & **Docker Compose** *(recommended)* — or local **MySQL 8.0+** and **Redis 7+**
+- **Docker** & **Docker Compose** _(recommended)_ — or local **MySQL 8.0+** and **Redis 7+**
 
 ### 1. Start Local Infrastructure (Docker)
 
@@ -95,6 +95,7 @@ docker compose up -d
 ```
 
 This starts:
+
 - **MySQL 8.4** on port `3306` (initializes `bloodsheba` and `bloodsheba_test`)
 - **Redis 7.4** on port `6379` (configured with `noeviction` for BullMQ)
 - **MinIO** API on port `9000` and Web Console on port `9001` (with a private `bloodsheba-private` bucket)
@@ -123,21 +124,21 @@ Interactive OpenAPI docs are available at `http://localhost:4000/api/docs` when 
 
 Run these commands from inside `server/`:
 
-| Command | Description |
-| :--- | :--- |
-| `npm run dev` | Start API server in watch mode |
-| `npm start` | Start compiled production build |
-| `npm run build` | Compile TypeScript production build |
-| `npm run typecheck` | Run strict TypeScript type checking (`tsc --noEmit`) |
-| `npm test` | Run unit and HTTP tests (Vitest) |
-| `npm run test:db` | Run database integration tests against `bloodsheba_test` |
-| `npm run test:all` | Run both unit and database test suites |
-| `npm run db:create` | Create development and test MySQL databases |
-| `npm run db:migrate` | Apply pending database migrations |
-| `npm run db:rollback` | Roll back the last migration |
-| `npm run db:status` | Show executed and pending migrations |
-| `npm run db:seed` | Run database seeders |
-| `npm run db:reset` | Reset database state |
+| Command               | Description                                              |
+| :-------------------- | :------------------------------------------------------- |
+| `npm run dev`         | Start API server in watch mode                           |
+| `npm start`           | Start compiled production build                          |
+| `npm run build`       | Compile TypeScript production build                      |
+| `npm run typecheck`   | Run strict TypeScript type checking (`tsc --noEmit`)     |
+| `npm test`            | Run unit and HTTP tests (Vitest)                         |
+| `npm run test:db`     | Run database integration tests against `bloodsheba_test` |
+| `npm run test:all`    | Run both unit and database test suites                   |
+| `npm run db:create`   | Create development and test MySQL databases              |
+| `npm run db:migrate`  | Apply pending database migrations                        |
+| `npm run db:rollback` | Roll back the last migration                             |
+| `npm run db:status`   | Show executed and pending migrations                     |
+| `npm run db:seed`     | Run database seeders                                     |
+| `npm run db:reset`    | Reset database state                                     |
 
 ---
 
@@ -156,9 +157,3 @@ Contributions are welcome.
 4. Open a Pull Request with a clear summary of what changed and why.
 
 ---
-
-## Security & Medical Disclaimer
-
-- **Secrets:** Never commit `.env` files, private keys, or credentials. Only `.env.example` templates are tracked in Git.
-- **Privacy:** Exact donor home coordinates and phone numbers must never be exposed publicly.
-- **Medical Disclaimer:** Automated blood group compatibility matching is for donor discovery only and is **never** a substitute for clinical blood typing, crossmatching, or hospital medical approval.
