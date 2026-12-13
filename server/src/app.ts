@@ -24,6 +24,12 @@ export interface CreateAppOptions {
   donationRouter?: Router;
   requestRouter?: Router;
   chatRouter?: Router;
+  bloodBankRouter?: Router;
+  organizationRouter?: Router;
+  campRouter?: Router;
+  documentRouter?: Router;
+  moderationRouter?: Router;
+  adminRouter?: Router;
   mountDocs?: (app: Express) => void;
   enableHttpLogging?: boolean;
 }
@@ -90,6 +96,12 @@ export function createApp(options: CreateAppOptions = {}): Express {
       donationRouter: options.donationRouter,
       requestRouter: options.requestRouter,
       chatRouter: options.chatRouter,
+      bloodBankRouter: options.bloodBankRouter,
+      organizationRouter: options.organizationRouter,
+      campRouter: options.campRouter,
+      documentRouter: options.documentRouter,
+      moderationRouter: options.moderationRouter,
+      adminRouter: options.adminRouter,
     }),
   );
 
