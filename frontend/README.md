@@ -1,6 +1,12 @@
-# BloodSheba — Frontend
+# BloodSheba Frontend
 
-React + Vite + TypeScript + Tailwind + shadcn/ui client.
+React + Vite + TypeScript + Tailwind CSS + shadcn/ui web client for BloodSheba.
 
-Scaffolded in **Phase 5**. This folder is a standalone project with its own
-`package.json`; it talks to the server only through the REST/Socket.io API.
+## Commands
+
+```bash
+npm install
+npm run dev        # Start local dev server (proxies /api to localhost:4000)
+npm run typecheck  # Strict TypeScript check
+npm run build      # Production build
+```
