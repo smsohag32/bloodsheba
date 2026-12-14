@@ -1,0 +1,35 @@
+{
+  "brand": "BloodSheba",
+  "tagline": "Connecting Donors. Saving Lives.",
+  "nav": {
+    "findDonors": "Find Donors",
+    "emergencyFeed": "Emergency Feed",
+    "sosRequest": "Emergency SOS",
+    "profile": "Donor Profile",
+    "history": "Donation History",
+    "donorCard": "Donor ID Card",
+    "login": "Sign In",
+    "register": "Register",
+    "logout": "Sign Out"
+  },
+  "hero": {
+    "badge": "Verified Voluntary Donor Network",
+    "title": "Find eligible blood donors when every minute matters.",
+    "subtitle": "Search verified donors by blood group, component, and distance—with strict privacy protection and real-time emergency coordination.",
+    "ctaSearch": "Search Donors",
+    "ctaSos": "Request Blood (SOS)",
+    "quickSearchTitle": "Quick Donor Lookup"
+  },
+  "auth": {
+    "loginTitle": "Sign in to BloodSheba",
+    "registerTitle": "Create your account",
+    "phoneOrEmail": "Phone number or email",
+    "password": "Password",
+    "fullName": "Full name",
+    "phone": "Phone number (e.g. 01712345678)",
+    "emailOptional": "Email (optional)",
+    "verifyOtpTitle": "Verify your phone number",
+    "forgotTitle": "Reset your password"
+  },
+  "disclaimer": "Automated blood group compatibility matching is for donor discovery only and is never a substitute for clinical blood typing, crossmatching, or hospital medical approval."
+}
