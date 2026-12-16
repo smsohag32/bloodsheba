@@ -142,6 +142,23 @@ Run these commands from inside `server/`:
 
 ---
 
+## Production Deployment
+
+1. Populate a production `.env` at the repository root with strong credentials for `MYSQL_ROOT_PASSWORD`, `MYSQL_USER`, `MYSQL_PASSWORD`, `REDIS_PASSWORD`, `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`, `APP_URL`, `CORS_ORIGINS`, `JWT_ACCESS_SECRET` (32+ chars), and `JWT_REFRESH_SECRET` (distinct 32+ chars).
+2. Build and start the full stack behind Nginx:
+   ```bash
+   docker compose -f docker-compose.prod.yml up -d --build
+   ```
+3. Run database migrations and geo seeders against the production database before serving traffic:
+   ```bash
+   cd server
+   npm run db:migrate
+   npm run db:seed
+   ```
+4. Place TLS termination (e.g. Caddy, Cloudflare, or a load balancer) in front of the `web` container so `COOKIE_SECURE=true` and WebSocket upgrades (`wss://`) work end-to-end.
+
+---
+
 ## Contributing
 
 Contributions are welcome.
