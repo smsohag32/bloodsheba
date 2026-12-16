@@ -46,11 +46,18 @@ export function createApp(options: CreateAppOptions = {}): Express {
   app.use(helmet());
 
   const allowedOrigins = options.corsOrigins ?? ['http://localhost:5173'];
+  const isDev = process.env.NODE_ENV !== 'production';
+  const devLocalhostOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
   app.use(
     cors({
       origin(origin, callback) {
-        // Allow server-to-server, curl, and same-origin requests without Origin header.
-        if (!origin || allowedOrigins.includes(origin)) {
+        // Allow server-to-server, curl, configured origins, and any localhost port in development.
+        if (
+          !origin ||
+          allowedOrigins.includes(origin) ||
+          (isDev && devLocalhostOrigin.test(origin))
+        ) {
           callback(null, true);
           return;
         }

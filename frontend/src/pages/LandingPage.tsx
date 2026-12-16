@@ -207,7 +207,7 @@ export function LandingPage() {
                   </p>
                 </div>
                 <Button asChild variant="outline" size="sm" className="mt-4 w-full">
-                  <Link to="/requests">Respond</Link>
+                  <Link to={`/requests?respond=${req.uuid}`}>Respond</Link>
                 </Button>
               </Card>
             ))}

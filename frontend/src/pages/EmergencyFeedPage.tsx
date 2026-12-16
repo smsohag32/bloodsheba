@@ -1,6 +1,6 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Phone, Siren } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { DataTable, type DataTableColumn } from '@/components/data-table/DataTable';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -37,6 +37,7 @@ const ALL_VALUE = '__all__';
 export function EmergencyFeedPage() {
   const user = useAppSelector((s) => s.auth.user);
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [bloodGroup, setBloodGroup] = useState<string>(ALL_VALUE);
   const [urgency, setUrgency] = useState<string>(ALL_VALUE);
@@ -58,6 +59,20 @@ export function EmergencyFeedPage() {
   const requests = data?.data.items ?? [];
   const pagination = data?.data.pagination;
   const activeFilterCount = [bloodGroup !== ALL_VALUE, urgency !== ALL_VALUE].filter(Boolean).length;
+
+  // Auto-open the respond drawer when arriving from the landing page (?respond=<uuid>).
+  const respondParam = searchParams.get('respond');
+  useEffect(() => {
+    if (!respondParam || requests.length === 0) return;
+    const target = requests.find((r) => r.uuid === respondParam);
+    if (!target) return;
+    if (!user) {
+      navigate('/login', { state: { from: `/requests?respond=${respondParam}` } });
+      return;
+    }
+    setSelectedRequest(target);
+    setSearchParams({}, { replace: true });
+  }, [respondParam, requests, user, navigate, setSearchParams]);
 
   async function handleAcceptSubmit(e: FormEvent) {
     e.preventDefault();

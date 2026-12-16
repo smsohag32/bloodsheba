@@ -27,7 +27,7 @@ export function LoginPage() {
   const location = useLocation();
   const [login, { isLoading }] = useLoginMutation();
 
-  const redirectTo = (location.state as { from?: string } | null)?.from ?? '/donor/profile';
+  const fromPath = (location.state as { from?: string } | null)?.from;
 
   const {
     register,
@@ -42,7 +42,13 @@ export function LoginPage() {
       const res = await login(values).unwrap();
       dispatch(setSession(res.data));
       toast.success('Signed in successfully');
-      navigate(redirectTo, { replace: true });
+      const roleHome =
+        res.data.user.role === 'super_admin'
+          ? '/dashboard/admin'
+          : res.data.user.role === 'moderator'
+            ? '/dashboard/moderator'
+            : '/dashboard/donor';
+      navigate(fromPath ?? roleHome, { replace: true });
     } catch (err) {
       toast.error(getApiErrorMessage(err, 'Invalid credentials'));
     }
