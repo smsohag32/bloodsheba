@@ -23,6 +23,9 @@ async function createDatabases(): Promise<void> {
     port: config.database.port,
     dialect: 'mysql',
     logging: false,
+    dialectOptions: {
+      allowPublicKeyRetrieval: !config.isProduction,
+    },
   });
   try {
     for (const name of names) {

@@ -23,6 +23,8 @@ export function createSequelize(options: DatabaseOptions): Sequelize {
     dialectOptions: {
       charset: 'utf8mb4',
       dateStrings: false,
+      // MySQL 8 caching_sha2_password requires public key retrieval on non-TLS local connections.
+      allowPublicKeyRetrieval: !config.isProduction,
     },
     define: {
       underscored: true, // snake_case columns, camelCase attributes
