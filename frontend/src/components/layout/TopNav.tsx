@@ -38,6 +38,12 @@ export function TopNav() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const currentLang = i18n.language === 'bn' ? 'bn' : 'en';
+  const defaultDashboard =
+    user?.role === 'super_admin'
+      ? '/dashboard/admin'
+      : user?.role === 'moderator'
+        ? '/dashboard/moderator'
+        : '/dashboard/donor';
 
   async function handleLogout() {
     try {
@@ -75,17 +81,9 @@ export function TopNav() {
               {t('nav.emergencyFeed')}
             </NavLink>
             {user ? (
-              <>
-                <NavLink to="/donor/profile" className={navLinkClass}>
-                  {t('nav.profile')}
-                </NavLink>
-                <NavLink to="/donor/history" className={navLinkClass}>
-                  {t('nav.history')}
-                </NavLink>
-                <NavLink to="/donor/card" className={navLinkClass}>
-                  {t('nav.donorCard')}
-                </NavLink>
-              </>
+              <NavLink to={defaultDashboard} className={navLinkClass}>
+                Dashboard
+              </NavLink>
             ) : null}
           </nav>
         </div>
@@ -144,6 +142,9 @@ export function TopNav() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => navigate(defaultDashboard)}>
+                  Dashboard
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate('/donor/profile')}>
                   {t('nav.profile')}
                 </DropdownMenuItem>
